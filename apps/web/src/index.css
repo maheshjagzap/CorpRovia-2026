@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+:root {
+  --brand: #0f5c4c;
+}
+
+html, body, #root { height: 100%; }
+body {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #f6f7f9;
+  color: #101828;
+}
+
+.leaflet-container { z-index: 0; }
