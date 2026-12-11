@@ -22,6 +22,7 @@ export function AdminLayout() {
 
 export const driverNav = [
   { to: '/driver', label: "Today's Jobs", end: true },
+  { to: '/driver/report', label: 'My Report' },
 ]
 
 export function DriverLayout() {

@@ -116,18 +116,45 @@ function seed(): DB {
     { id: 'st-6', organization_id: ORG_ID, service_schedule_id: 'sch-1', route_id: 'route-1', service_date: dayStr(1), planned_start_at: at(1, '08:00'), planned_end_at: at(1, '09:05'), vehicle_id: 'vehicle-1', driver_id: 'driver-1', assignment_status: 'scheduled' },
   )
 
-  // A completed trip from yesterday (for reports)
-  const trips: Trip[] = [
-    {
-      id: 'trip-1', organization_id: ORG_ID, scheduled_trip_id: 'st-y1', cab_request_id: null,
-      trip_type: 'bus', route_id: 'route-1', vehicle_id: 'vehicle-1', driver_id: 'driver-1',
-      trip_status: 'completed', planned_start_at: at(-1, '08:00'), actual_start_at: at(-1, '08:04'),
-      planned_end_at: at(-1, '09:05'), actual_end_at: at(-1, '09:12'),
-      start_latitude: S('Kothrud').latitude, start_longitude: S('Kothrud').longitude,
-      end_latitude: S('Phase 2').latitude, end_longitude: S('Phase 2').longitude,
-      is_location_simulated: true, created_at: at(-1, '07:50'), updated_at: at(-1, '09:12'),
-    },
+  // Historical trips — last 30 days (for reports/filtering)
+  const trips: Trip[] = []
+  const histRoutes = [
+    { route_id: 'route-1', vehicle_id: 'vehicle-1', driver_id: 'driver-1', hhmm: '08:00', end: '09:05' },
+    { route_id: 'route-2', vehicle_id: 'vehicle-2', driver_id: 'driver-2', hhmm: '07:30', end: '08:45' },
+    { route_id: 'route-3', vehicle_id: 'vehicle-3', driver_id: 'driver-3', hhmm: '07:15', end: '08:20' },
+    { route_id: 'route-1', vehicle_id: 'vehicle-1', driver_id: 'driver-1', hhmm: '17:45', end: '18:50' },
+    { route_id: 'route-2', vehicle_id: 'vehicle-2', driver_id: 'driver-2', hhmm: '18:00', end: '19:15' },
   ]
+  for (let d = -30; d <= -1; d++) {
+    const dow = new Date(dayStr(d)).getDay()
+    if (dow === 0 || dow === 6) continue // skip weekends
+    histRoutes.forEach((hr, idx) => {
+      const lateSec = Math.floor(Math.random() * 480) - 60 // -1 to +7 min variance
+      const dur = (parseInt(hr.end.split(':')[0]) * 60 + parseInt(hr.end.split(':')[1])) -
+                  (parseInt(hr.hhmm.split(':')[0]) * 60 + parseInt(hr.hhmm.split(':')[1]))
+      const startStop = routeStops(hr.route_id)[0]
+      const endStop = routeStops(hr.route_id).at(-1)
+      trips.push({
+        id: `trip-h${Math.abs(d)}-${idx}`,
+        organization_id: ORG_ID,
+        scheduled_trip_id: null, cab_request_id: null,
+        trip_type: 'bus', route_id: hr.route_id,
+        vehicle_id: hr.vehicle_id, driver_id: hr.driver_id,
+        trip_status: 'completed',
+        planned_start_at: at(d, hr.hhmm),
+        actual_start_at: at(d, hr.hhmm, lateSec > 0 ? lateSec : 0),
+        planned_end_at: at(d, hr.end),
+        actual_end_at: at(d, hr.hhmm, (dur * 60) + lateSec + Math.floor(Math.random() * 300)),
+        start_latitude: startStop?.latitude ?? null,
+        start_longitude: startStop?.longitude ?? null,
+        end_latitude: endStop?.latitude ?? null,
+        end_longitude: endStop?.longitude ?? null,
+        is_location_simulated: true,
+        created_at: at(d, hr.hhmm),
+        updated_at: at(d, hr.end),
+      })
+    })
+  }
 
   const cab_requests: CabRequest[] = [
     {
@@ -156,10 +183,12 @@ function seed(): DB {
     },
   ]
 
-  const history: StatusHistoryEntry[] = [
-    { id: 'h-1', entity: 'trip', entity_id: 'trip-1', old_status: 'not_started', new_status: 'in_progress', changed_by: 'driver-1', note: 'Trip started at depot', changed_at: at(-1, '08:04') },
-    { id: 'h-2', entity: 'trip', entity_id: 'trip-1', old_status: 'in_progress', new_status: 'completed', changed_by: 'driver-1', note: 'Arrived at office', changed_at: at(-1, '09:12') },
-  ]
+  const history: StatusHistoryEntry[] = []
+
+  trips.forEach((t) => {
+    if (t.actual_start_at) history.push({ id: `h-s-${t.id}`, entity: 'trip', entity_id: t.id, old_status: 'not_started', new_status: 'in_progress', changed_by: t.driver_id, note: 'Trip started', changed_at: t.actual_start_at })
+    if (t.actual_end_at)   history.push({ id: `h-e-${t.id}`, entity: 'trip', entity_id: t.id, old_status: 'in_progress',  new_status: 'completed',   changed_by: t.driver_id, note: 'Trip completed', changed_at: t.actual_end_at })
+  })
 
   const incidents: Incident[] = [
     {
@@ -185,7 +214,7 @@ function seed(): DB {
 
 // ---------------------------------------------------------------- store
 
-const KEY = 'corprovia-demo-db-v1'
+const KEY = 'corprovia-demo-db-v2'
 const listeners = new Set<() => void>()
 
 function load(): DB {

@@ -11,6 +11,7 @@ import CabRequestsPage from '@/features/cab-requests/CabRequestsPage'
 import ReportsPage from '@/features/reports/ReportsPage'
 import IncidentsPage from '@/features/incidents/IncidentsPage'
 import DriverHomePage from '@/features/driver/DriverHomePage'
+import DriverReportPage from '@/features/driver/DriverReportPage'
 import { EmployeeHome, RouteSearchPage, MyCommutePage, CabRequestPage, NotificationsPage } from '@/features/employee/EmployeePages'
 
 function RequireRole({ roles, children }: { roles: string[]; children: React.ReactNode }) {
@@ -47,6 +48,7 @@ export function AppRoutes() {
 
       <Route path="/driver" element={<RequireRole roles={['driver']}><DriverLayout /></RequireRole>}>
         <Route index element={<DriverHomePage />} />
+        <Route path="report" element={<DriverReportPage />} />
       </Route>
 
       <Route path="/employee" element={<RequireRole roles={['employee']}><EmployeeLayout /></RequireRole>}>
