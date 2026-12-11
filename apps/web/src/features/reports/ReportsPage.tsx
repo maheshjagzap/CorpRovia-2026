@@ -1,11 +1,11 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, LineChart, Line, Legend,
 } from 'recharts'
 import { db } from '@/lib/mock/db'
 import { useSession } from '@/lib/session'
-import { Badge, Button, Card, Table, fmtDate, fmtTime, cn } from '@/components/ui'
+import { Badge, Button, Card, fmtTime, cn } from '@/components/ui'
 import type { Trip } from '@/lib/types'
 
 // ─────────────────────────────────────────────────────────────

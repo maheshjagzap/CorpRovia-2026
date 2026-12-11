@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { db } from '@/lib/mock/db'
-import { useSession, currentDriver } from '@/lib/session'
+import { useSession } from '@/lib/session'
+import { currentDriver } from '@/lib/sessionHelpers'
 import { Badge, cn } from '@/components/ui'
 import type { Trip } from '@/lib/types'
 

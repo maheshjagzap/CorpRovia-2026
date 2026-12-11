@@ -46,17 +46,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
-export const useSession = () => useContext(Ctx)
-
-export function useDb() {
-  const { version } = useSession()
-  return { db, version }
-}
-
-export function currentEmployee(account: DemoAccount) {
-  return db.employees.find((e) => e.id === account.employee_id) ?? null
-}
-
-export function currentDriver(account: DemoAccount) {
-  return db.drivers.find((d) => d.id === account.driver_id) ?? null
+export function useSession() {
+  return useContext(Ctx)
 }
